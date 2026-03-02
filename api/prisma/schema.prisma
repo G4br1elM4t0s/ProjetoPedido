@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+generator erd {
+  provider = "prisma-erd-generator"
+  output   = "./ERD.png"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Produto {
+  id_produto   Int          @id @default(autoincrement())
+  nome         String
+  preco        Decimal      @db.Decimal(10, 2)
+  pedidoItens  PedidoItem[]
+}
+
+model Cliente {
+  id_cliente Int      @id @default(autoincrement())
+  nome       String
+  email      String
+  pedidos    Pedido[]
+}
+
+model Pedido {
+  id_pedido   Int          @id @default(autoincrement())
+  data        DateTime     @db.Timestamptz
+  id_cliente  Int
+  cliente     Cliente      @relation(fields: [id_cliente], references: [id_cliente], onDelete: Cascade)
+  itens       PedidoItem[]
+}
+
+model PedidoItem {
+  id_pedido_item Int     @id @default(autoincrement())
+  id_pedido      Int
+  id_produto     Int
+  qtde           Int
+  preco          Decimal @db.Decimal(10, 2)
+  pedido         Pedido  @relation(fields: [id_pedido], references: [id_pedido], onDelete: Cascade)
+  produto        Produto @relation(fields: [id_produto], references: [id_produto])
+}
